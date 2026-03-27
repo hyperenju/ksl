@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEV="${SL_DEV:-/dev/sl}"
+
+usage() {
+    cat <<'EOF'
+Usage: ksl [-a] [-F] [-l] [-c] [-h]
+
+  -a   accident
+  -F   fly
+  -l   little version
+  -c   C51 instead of D51
+  -h   show this help
+
+Environment:
+  SL_DEV   target device path (default: /dev/sl)
+EOF
+}
+
+opts=""
+
+while getopts ":aFlch" opt; do
+    case "$opt" in
+        a) opts="${opts}a" ;;
+        F) opts="${opts}F" ;;
+        l) opts="${opts}l" ;;
+        c) opts="${opts}c" ;;
+        h)
+            usage
+            exit 0
+            ;;
+        :)
+            echo "Option -$OPTARG requires an argument" >&2
+            usage >&2
+            exit 2
+            ;;
+        \?)
+            echo "Unknown option: -$OPTARG" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+shift $((OPTIND - 1))
+
+if [[ $# -ne 0 ]]; then
+    echo "Unexpected argument: $1" >&2
+    usage >&2
+    exit 2
+fi
+
+if [[ ! -e "$DEV" ]]; then
+    echo "Device not found: $DEV" >&2
+    exit 1
+fi
+
+printf '%s\n' "$opts" > "$DEV"

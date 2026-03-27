@@ -1,0 +1,12 @@
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.*.cmd
+.semcode.db
+.clang-format
+Module.symvers
+modules.order
+compile_commands.json
